@@ -1,0 +1,20 @@
+# dependências e cache da Cloudflare
+.wrangler/
+node_modules/
+.DS_Store
+
+# segredos e variáveis locais (nunca versionar)
+.dev.vars
+.env
+.env.*
+*.pem
+*.key
+
+# regras de moderação do chat (lista real é privada; veja rt/src/moderacao.example.js)
+rt/src/moderacao.js
+
+# arquivos de teste e protótipos antigos
+t_*.html
+ptest*.html
+mob.html
+antigos/
