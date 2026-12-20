@@ -104,7 +104,7 @@ body[data-p=create] .field{margin-bottom:8px}body[data-p=create] .sw button{widt
 .facts{display:grid;gap:6px;font-size:14px;margin-top:10px}
 .facts div{display:flex;justify-content:space-between;gap:12px;border-top:2px solid var(--edge);padding-top:6px}
 .facts span{color:var(--mute)}.facts b{text-align:right}
-#spotBox{padding:10px 12px;border-bottom:2px solid var(--edge)}
+
 #traffic{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--mute);margin-top:6px}#traffic i{display:inline-block;width:10px;height:4px;margin-right:5px;vertical-align:middle}
 #keys{position:fixed;bottom:10px;left:calc(var(--colw) + 32px);right:372px;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 12px;font-size:12px;color:var(--ink);pointer-events:none}
 #keys span,#keys button{background:#0a0a1ecc;border:2px solid var(--edge);border-radius:8px;padding:3px 8px;pointer-events:auto;font:12px "Space Grotesk",sans-serif;color:var(--ink)}
@@ -202,7 +202,6 @@ body.splash #mapP,body.splash #card,body.splash #chat,body.splash #keys,body.spl
     <div id="clock"></div>
     <div class="tools">
       <button id="mute" type="button">Som</button>
-      <a id="spot" href="https://open.spotify.com/search/s%C3%A3o%20paulo%20playlist" target="_blank" rel="noopener">Spotify</a>
       <button id="perfil" type="button">Perfil</button>
       <button id="edit" type="button">Visual</button>
       <button id="aerTop" type="button" title="Ver o lugar de cima (V)">Ver de cima</button>
@@ -1604,23 +1603,6 @@ async function wxDirect(){
     if(!isFinite(at)||Date.now()-at>6*3600e3){WXNOW=null;}else WXNOW={cond:['sol','nublado','chuva','garoa','tempestade'].includes(d.cond)?d.cond:'nublado',temp:Number(d.temp)||22,desc:clean(d.desc,40)||d.cond,isDay:null,got:at};
     if(G&&G.p!=='create')clock();},()=>{});})();
 
-/* ---------- spotify ---------- */
-const spotId=u=>{const m=String(u||'').match(/open\.spotify\.com\/(?:intl-[a-z]+\/)?(playlist|album|track|episode|show)\/([A-Za-z0-9]{10,40})/);return m?[m[1],m[2]]:null;};
-let spCtl=null,spApi=null,spWant=null;
-function spLoadApi(){if(spApi||document.getElementById('spApiJs'))return;window.onSpotifyIframeApiReady=api=>{spApi=api;if(spWant)spShow(spWant);};const sc=document.createElement('script');sc.id='spApiJs';sc.src='https://open.spotify.com/embed/iframe-api/v1';sc.async=true;document.head.append(sc);}
-function spShow(v){const id=spotId(v),f=$('spotFrame');if(!f)return;if(!id){f.textContent='';return;}const uri=`spotify:${id[0]}:${id[1]}`;
-  if(!spApi){spWant=v;return;}
-  if(spCtl){spCtl.loadUri(uri);return;}
-  const el=document.createElement('div');f.textContent='';f.append(el);
-  spApi.createController(el,{uri,width:'100%',height:152},ctl=>{spCtl=ctl;ctl.addListener('playback_update',e=>{SND.setDuck(!!(e.data&&!e.data.isPaused));const st=$('spotState');if(st)st.textContent=e.data&&!e.data.isPaused?'Música tocando: sons do jogo mais baixos':'';});});}
-function spotify(){let box=$('spotBox');if(box){box.hidden=!box.hidden;return;}
-  spLoadApi();box=document.createElement('div');box.id='spotBox';const saved=store.get('spsim-spot','');
-  box.innerHTML=`<div class="field"><label for="spotIn">Link de playlist, álbum ou música do Spotify</label><input id="spotIn" placeholder="https://open.spotify.com/playlist/..." value="${esc(saved)}"></div><div id="spotFrame"></div><div class="field" style="margin-top:8px"><label for="gvol">Volume dos sons do jogo</label><input id="gvol" type="range" min="0" max="1" step="0.05" value="${SND.vol}" style="width:100%;min-height:24px;padding:0"></div><div id="spotState" style="font-size:12px;color:var(--mint);min-height:16px"></div><a href="https://open.spotify.com/search/s%C3%A3o%20paulo" target="_blank" rel="noopener" style="font-size:13px;color:var(--mute)">Procurar playlists de SP no Spotify</a>`;
-  $('chat').insertBefore(box,$('chatBody'));if(document.body.classList.contains('nochat'))toggleUI('nochat');
-  $('gvol').oninput=e=>{SND.init();SND.setVol(+e.target.value);};
-  spShow(saved);$('spotIn').onchange=e=>{const v=e.target.value.trim();store.set('spsim-spot',v);spShow(v);};
-  if(matchMedia('(max-width:820px)').matches)setTab('chat');}
-$('spot').onclick=e=>{if(!window.claude?.use){e.preventDefault();spotify();}};
 
 function start(d){SND.on=!store.get('spsim-mute',false);G=d&&d.p&&d.p!=='travel'?d:fresh();if(G.p==='res'&&G.cur&&(G.cur.t===1||G.cur.t===3))G.p='act';if(G.p==='event'&&G.cur&&(G.cur.t===1||G.cur.t===3))G.p='act';trip=null;render();requestAnimationFrame(frame);}
 window.claude?.hot?.snapshot?.(()=>G);
