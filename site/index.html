@@ -1484,8 +1484,9 @@ $('tEmo').onclick=()=>{const h=$('emo').hidden=!$('emo').hidden;$('tEmo').setAtt
 document.querySelectorAll('#emo button').forEach(b=>b.onclick=()=>{emote(b.dataset.e);$('emo').hidden=true;$('tEmo').setAttribute('aria-expanded','false');});
 $('spGo').onclick=()=>{SPLASH=false;document.body.classList.remove('splash');$('splash').remove();SND.init();curPlaceKey='';};
 $('mute').onclick=()=>{SND.init();SND.setOn(!SND.on);store.set('spsim-mute',!SND.on);render();};
-$('perfil').onclick=()=>{if(G.p==='travel')return;G.p='perfil';render();};
-$('edit').onclick=()=>{if(G.p==='travel')return;if(G.p==='create'&&G.name){G.p='act';G.draft=null;render();return;}G.draft={name:G.name,av:{...G.av}};G.p='create';render();};
+function showCard(){document.body.classList.remove('nocard','noui');if(typeof syncUI==='function')try{syncUI()}catch(_){}if(matchMedia('(max-width:820px),(max-height:500px) and (max-width:1000px)').matches)setTab('lugar');}
+$('perfil').onclick=()=>{if(G.p==='travel')return;if(G.p==='perfil'){G.p='act';render();return;}G.p='perfil';showCard();render();};
+$('edit').onclick=()=>{if(G.p==='travel')return;if(G.p==='create'&&G.name){G.p='act';G.draft=null;render();return;}G.draft={name:G.name,av:{...G.av}};G.p='create';showCard();render();};
 setInterval(()=>{if(G&&G.p!=='create')clock();},15000);
 
 /* ---------- gente online e chat ---------- */
